@@ -1,11 +1,13 @@
 # LangChain Task Manager Agent (Learn by Building)
 
-This project teaches you how to build a task-managing AI agent with LangChain in 4 steps:
+This project teaches you how to build a task-managing AI agent with LangChain in 6 steps:
 
 1. Plain Python + SQLite task manager (no AI)
 2. Wrap task functions as LangChain tools
 3. Build a LangChain agent that uses those tools
 4. Add advanced features (tool-error middleware, streaming, structured output)
+5. Build a LangGraph workflow version
+6. Add a Web UI (Streamlit)
 
 The idea is simple: learn the fundamentals first, then add AI on top.
 
@@ -19,6 +21,8 @@ The idea is simple: learn the fundamentals first, then add AI on top.
 - `examples/step2_langchain_tools.py` - Step 2 demo
 - `examples/step3_agent_chat.py` - Step 3 demo
 - `examples/step4_advanced.py` - Step 4 demo
+- `examples/step5_langgraph.py` - Step 5 LangGraph workflow demo
+- `examples/step6_web_ui.py` - Step 6 Streamlit Web UI
 
 ## Setup
 
@@ -35,7 +39,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Add your OpenAI key (for Steps 3-4)
+### 3. Add your OpenAI key (for Steps 3-6)
 
 ```bash
 cp .env.example .env
@@ -122,6 +126,37 @@ PYTHONPATH=. python examples/step4_advanced.py
 
 This is the step where your agent becomes easier to integrate into apps and UIs.
 
+## Step 5: LangGraph Workflow (Guard + Tools + Delete Approval)
+
+Run:
+
+```bash
+PYTHONPATH=. python examples/step5_langgraph.py
+```
+
+What you learn:
+
+- explicit graph nodes and edges
+- task-only guard before model call
+- tool execution node (`ToolNode`)
+- human approval before `delete_task`
+- final response node
+
+## Step 6: Web UI (Streamlit)
+
+Run:
+
+```bash
+PYTHONPATH=. streamlit run examples/step6_web_ui.py
+```
+
+What you get:
+
+- browser chat UI for the task agent
+- strict task-only mode toggle
+- quick prompt buttons
+- task DB snapshot in the sidebar
+
 ## How the Agent Actually Works (Important)
 
 The agent does **not** directly store tasks in its "memory".
@@ -157,14 +192,16 @@ Learn faster by modifying the code yourself:
 
 - If the agent gives wrong task details, verify it actually called a tool.
 - If dates fail, use `YYYY-MM-DD`.
-- If Steps 3-4 fail, check `.env` and `OPENAI_API_KEY`.
+- If Steps 3-6 fail, check `.env` and `OPENAI_API_KEY`.
 - Start by testing Step 2 tools before debugging the agent.
 
 ## Learning Path Summary (Basic -> Advanced)
 
 1. `store.py`: application logic
 2. `tools.py`: LangChain tool interface
-3. `agent.py`: reasoning + tool usage
-4. `advanced_agent.py`: production-oriented improvements
+3. `agent.py`: basic tool-calling agent
+4. `advanced_agent.py`: middleware, streaming, structured output
+5. `step5_langgraph.py`: explicit workflow orchestration (LangGraph)
+6. `step6_web_ui.py`: browser UI for agent interaction
 
-If you want, the next step can be building a web UI for this agent (Streamlit or FastAPI + React).
+If you want, the next step can be upgrading the Web UI to use the LangGraph delete-approval flow with on-screen approve/deny buttons.
