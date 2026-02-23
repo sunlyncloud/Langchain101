@@ -263,11 +263,49 @@ def chat_loop(db_path: str = "tasks.db", model_name: str | None = None) -> None:
         print(f"Agent: {state.get('final_text', '')}")
 
 
+def show_graph(
+    db_path: str = "tasks.db",
+    model_name: str | None = None,
+    *,
+    fmt: str = "ascii",
+) -> None:
+    app = build_langgraph_task_agent(db_path=db_path, model_name=model_name)
+    graph = app.get_graph()
+    if fmt == "ascii":
+        try:
+            print(graph.draw_ascii())
+        except ImportError as exc:
+            raise SystemExit(
+                "ASCII graph rendering requires optional dependency 'grandalf'. "
+                "Install it with `pip install grandalf` or use "
+                "`--graph-format mermaid`."
+            ) from exc
+        return
+    if fmt == "mermaid":
+        print(graph.draw_mermaid())
+        return
+    raise ValueError(f"Unsupported graph format: {fmt}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", default="tasks.db", help="SQLite database path")
     parser.add_argument("--model", default=None, help="OpenAI model name, e.g. gpt-4.1-mini")
+    parser.add_argument(
+        "--show-graph",
+        action="store_true",
+        help="Print the LangGraph workflow and exit",
+    )
+    parser.add_argument(
+        "--graph-format",
+        choices=["ascii", "mermaid"],
+        default="ascii",
+        help="Graph output format when using --show-graph",
+    )
     args = parser.parse_args()
+    if args.show_graph:
+        show_graph(db_path=args.db, model_name=args.model, fmt=args.graph_format)
+        return
     chat_loop(db_path=args.db, model_name=args.model)
 
 

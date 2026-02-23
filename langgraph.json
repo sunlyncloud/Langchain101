@@ -1,0 +1,11 @@
+{
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "task_agent": "./studio_graph.py:graph",
+    "daily_plan_workflow": "./studio_daily_plan_graph.py:graph",
+    "router_workflow": "./studio_router_graph.py:graph"
+  },
+  "env": ".env"
+}
